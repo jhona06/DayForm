@@ -3,19 +3,19 @@
 @theme {
   --color-ivory: #f5f3ed;
   --color-paper: #fbfaf6;
-  --color-ink: #202923;
-  --color-forest: #315b47;
-  --color-forest-deep: #244636;
-  --color-sage: #d9e5cf;
-  --color-sage-soft: #ebf1e4;
+  --color-ink: #292221;
+  --color-forest: #7c3336;
+  --color-forest-deep: #5a2427;
+  --color-sage: #f0d2cf;
+  --color-sage-soft: #f8e9e7;
   --color-terracotta: #d68c70;
   --color-terracotta-deep: #a4553a;
   --color-sand: #e9cfa0;
   --color-sand-deep: #7d5f20;
   --color-line: #e3ded1;
   --color-line-strong: #cfc9b8;
-  --color-muted: #5b675f;
-  --color-faint: #8b948d;
+  --color-muted: #675c5a;
+  --color-faint: #948986;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-jakarta), var(--font-inter), sans-serif;
@@ -27,6 +27,7 @@
 }
 
 html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   background: var(--color-ivory);
   color: var(--color-ink);
@@ -34,6 +35,13 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+@media (max-width: 640px) {
+  input, select, textarea { font-size: 16px; }
+}
+@media (hover: none), (pointer: coarse) {
+  .hover-reveal { opacity: 1 !important; }
 }
 h1, h2, h3, h4 { font-family: var(--font-display); }
 h1 { letter-spacing: -0.02em; }

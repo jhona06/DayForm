@@ -13,7 +13,7 @@ export function demoData(): Seed {
   const ts = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
 
   const projects = [
-    { id: "demo-p1", name: "Studio relaunch", description: "Refresh the portfolio site and publish three case studies.", color: "#315B47", deadline: d(24), ...demo },
+    { id: "demo-p1", name: "Studio relaunch", description: "Refresh the portfolio site and publish three case studies.", color: "#7C3336", deadline: d(24), ...demo },
     { id: "demo-p2", name: "Home & admin", description: "Paperwork, repairs and household upkeep.", color: "#D68C70", ...demo },
     { id: "demo-p3", name: "Spanish B1", description: "Reach conversational level by summer.", color: "#C9A55F", deadline: d(60), ...demo },
   ];
@@ -42,11 +42,11 @@ export function demoData(): Seed {
     id: `demo-e${i}`, title, date, startTime: s, endTime: e, allDay: false, recurrence: "none", reminder: 15, color, ...demo, ...o,
   });
   const events = [
-    ev(1, "Team standup", d(-7 + ((8 - dow(t)) % 7)), "09:30", "09:45", "#315B47", { recurrence: "weekdays", date: d(-14) }),
+    ev(1, "Team standup", d(-7 + ((8 - dow(t)) % 7)), "09:30", "09:45", "#7C3336", { recurrence: "weekdays", date: d(-14) }),
     ev(2, "Design review with Anna", t, "14:00", "15:00", "#D68C70", { location: "Studio 2" }),
     ev(3, "Dentist appointment", d(2), "10:30", "11:15", "#C9A55F", { location: "Maple Dental" }),
     ev(4, "Dinner with Priya", d(1), "19:00", "21:00", "#4F7A8A", { location: "Olive & Rye", reminder: 60 }),
-    ev(5, "Farmers market", d(dow(t) === 6 ? 7 : 6 - dow(t)), "09:00", "10:30", "#7E9C86", { recurrence: "weekly" }),
+    ev(5, "Farmers market", d(dow(t) === 6 ? 7 : 6 - dow(t)), "09:00", "10:30", "#C47A72", { recurrence: "weekly" }),
     ev(6, "Mum's birthday", d(10), "00:00", "23:59", "#D68C70", { allDay: true, recurrence: "yearly", reminder: 1440 }),
   ];
   const reminders = [
@@ -156,7 +156,7 @@ export function demoData(): Seed {
   ];
 
   const habits = [
-    { id: "demo-h1", name: "Read 20 pages", frequency: "daily", targetPerWeek: 7, days: [], color: "#315B47", ...demo, createdAt: ts(-40) },
+    { id: "demo-h1", name: "Read 20 pages", frequency: "daily", targetPerWeek: 7, days: [], color: "#7C3336", ...demo, createdAt: ts(-40) },
     { id: "demo-h2", name: "Drink 2L of water", frequency: "daily", targetPerWeek: 7, days: [], color: "#4F7A8A", ...demo, createdAt: ts(-40) },
     { id: "demo-h3", name: "Spanish practice", frequency: "daily", targetPerWeek: 5, days: [1, 2, 3, 4, 5], color: "#C9A55F", goalId: "demo-g2", ...demo, createdAt: ts(-40) },
     { id: "demo-h4", name: "Long walk", frequency: "weekly", targetPerWeek: 3, days: [], color: "#D68C70", ...demo, createdAt: ts(-40) },

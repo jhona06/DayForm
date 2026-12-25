@@ -29,9 +29,10 @@ export function FocusMode() {
       <div className="absolute right-4 top-4"><IconButton icon={Minimize2} label="Minimise focus mode" onClick={() => setFocusOpen(false)} className="text-sage hover:bg-white/10 hover:text-white" size={20} /></div>
       <p className="eyebrow !text-sand">{focus.mode === "focus" ? "Focus session" : "Break"}</p>
       <div className="relative mt-6">
-        <Ring value={pctDone} size={280} stroke={6} color="var(--color-sand)" label="" />
+        <div className="sm:hidden"><Ring value={pctDone} size={220} stroke={6} color="var(--color-sand)" label="" /></div>
+        <div className="hidden sm:block"><Ring value={pctDone} size={280} stroke={6} color="var(--color-sand)" label="" /></div>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="tnum font-display text-7xl font-extrabold tracking-tight" aria-live="off">{mm}:{ss}</span>
+          <span className="tnum font-display text-5xl font-extrabold tracking-tight sm:text-7xl" aria-live="off">{mm}:{ss}</span>
           <span className="mt-1 text-sm text-sage">{focus.running ? "In progress" : "Paused"}</span>
         </div>
       </div>
@@ -49,7 +50,7 @@ export function FocusMode() {
           </>
         )}
       </div>
-      <div className="mt-8 flex items-center gap-3">
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Button variant="accent" icon={focus.running ? Pause : Play} onClick={toggleFocus}>{focus.running ? "Pause" : "Resume"}</Button>
         <Button variant="ghost" className="!text-ivory hover:!bg-white/10" icon={SkipForward} onClick={skipFocusPhase}>{focus.mode === "focus" ? "Finish early" : "Skip break"}</Button>
         <Button variant="ghost" className="!text-ivory hover:!bg-white/10" icon={Square} onClick={() => endFocus(true)}>End</Button>

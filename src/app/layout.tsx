@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "Dayform — your life, in one place",
   description: "A personal operating system for tasks, schedule, wellness, fitness, money, notes and habits.",
 };
-export const viewport: Viewport = { themeColor: "#F5F3ED", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#F5F3ED", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

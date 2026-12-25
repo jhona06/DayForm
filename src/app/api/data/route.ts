@@ -5,7 +5,7 @@ const MAX_BODY = 5_000_000;
 
 export async function GET() {
   try {
-    return NextResponse.json({ collections: readAll() }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ collections: await readAll() }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Could not read data" }, { status: 500 });
   }
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
     if (text.length > MAX_BODY) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
     const body = JSON.parse(text) as { ops?: Op[]; reset?: boolean };
     if (body.reset) {
-      resetAll();
+      await resetAll();
       return NextResponse.json({ ok: true });
     }
     const ops = body.ops;
@@ -33,7 +33,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Invalid delete ids" }, { status: 400 });
       }
     }
-    applyOps(ops);
+    await applyOps(ops);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Could not save data" }, { status: 500 });

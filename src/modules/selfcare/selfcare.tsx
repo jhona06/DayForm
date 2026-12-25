@@ -39,8 +39,8 @@ function Routines() {
   return (<>
     <div className="mb-5 flex flex-wrap items-center gap-3">
       <Segmented label="Routine type" value={kind} onChange={setKind} options={[{ value: "all", label: "All" }, { value: "morning", label: "Morning" }, { value: "evening", label: "Evening" }, { value: "skincare", label: "Skincare" }, { value: "custom", label: "Custom" }]} />
-      <div className="flex items-center gap-1 text-sm text-muted">Checking off for <input type="date" aria-label="Routine date" value={day} max={today} onChange={(e) => setDay(e.target.value || today)} className="h-8 rounded-md border border-line-strong bg-paper px-2 text-sm text-ink" /></div>
-      <Button className="ml-auto" icon={Plus} onClick={() => setDlg("new")}>New routine</Button>
+      <div className="flex flex-wrap items-center gap-1 text-sm text-muted">Checking off for <input type="date" aria-label="Routine date" value={day} max={today} onChange={(e) => setDay(e.target.value || today)} className="h-10 rounded-md border border-line-strong bg-paper px-2 text-sm text-ink sm:h-8" /></div>
+      <Button className="w-full sm:ml-auto sm:w-auto" icon={Plus} onClick={() => setDlg("new")}>New routine</Button>
     </div>
     {list.length === 0 ? <Empty icon={Flower2} title="No routines yet" body="Create a morning or evening routine, or a skincare schedule with steps you can check off each day." action={<Button icon={Plus} onClick={() => setDlg("new")}>New routine</Button>} /> : (
       <div className="grid gap-x-10 gap-y-2 lg:grid-cols-2">{list.map((r) => {
@@ -94,17 +94,17 @@ function RoutineDialog({ target, onClose }: { target: Routine | "new" | null; on
   return (<>
     <Dialog open={!!target} onClose={onClose} wide title={editing ? "Edit routine" : "New routine"} footer={<>{editing && <div className="mr-auto flex gap-1"><IconButton icon={Trash2} label="Delete routine" onClick={() => setConfirm(true)} /></div>}<Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save}>Save routine</Button></>}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save(); }} noValidate>
-        <div className="grid grid-cols-[1fr_150px] gap-3"><Field label="Name" error={err.name}>{(id) => <Input id={id} value={r.name} onChange={(e) => { setR({ ...r, name: e.target.value }); setErr({ ...err, name: "" }); }} invalid={!!err.name} />}</Field>
+        <div className="grid gap-3 sm:grid-cols-[1fr_150px]"><Field label="Name" error={err.name}>{(id) => <Input id={id} value={r.name} onChange={(e) => { setR({ ...r, name: e.target.value }); setErr({ ...err, name: "" }); }} invalid={!!err.name} />}</Field>
           <Field label="Type">{(id) => <Select id={id} value={r.kind} onChange={(e) => setR({ ...r, kind: e.target.value as RoutineKind })}><option value="morning">Morning</option><option value="evening">Evening</option><option value="skincare">Skincare</option><option value="custom">Custom</option></Select>}</Field></div>
-        <div className="grid grid-cols-[130px_1fr] items-start gap-3"><Field label="Time">{(id) => <Input id={id} type="time" value={r.time} onChange={(e) => setR({ ...r, time: e.target.value })} />}</Field>
+        <div className="grid items-start gap-3 sm:grid-cols-[130px_1fr]"><Field label="Time">{(id) => <Input id={id} type="time" value={r.time} onChange={(e) => setR({ ...r, time: e.target.value })} />}</Field>
           <Field label="Days" error={err.days}>{() => <DayPicker value={r.days} onChange={(d) => { setR({ ...r, days: d }); setErr({ ...err, days: "" }); }} weekStartsOn={profile.weekStartsOn} />}</Field></div>
         <div><p className="mb-2 text-[13px] font-medium">Steps</p>
           <ul className="space-y-1.5">{r.steps.map((s, i) => (
-            <li key={s.id} className="grid grid-cols-[1fr_130px_56px_auto] items-center gap-1.5">
-              <Input aria-label="Step" value={s.title} onChange={(e) => setR({ ...r, steps: r.steps.map((x) => (x.id === s.id ? { ...x, title: e.target.value } : x)) })} />
+            <li key={s.id} className="grid grid-cols-2 items-center gap-1.5 sm:grid-cols-[1fr_130px_56px_auto]">
+              <Input aria-label="Step" className="col-span-2 sm:col-span-1" value={s.title} onChange={(e) => setR({ ...r, steps: r.steps.map((x) => (x.id === s.id ? { ...x, title: e.target.value } : x)) })} />
               <Select aria-label="Product" value={s.productId ?? ""} onChange={(e) => setR({ ...r, steps: r.steps.map((x) => (x.id === s.id ? { ...x, productId: e.target.value || undefined } : x)) })}><option value="">No product</option>{data.products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
               <Input aria-label="Minutes" type="number" min="0" placeholder="min" value={s.minutes ?? ""} onChange={(e) => setR({ ...r, steps: r.steps.map((x) => (x.id === s.id ? { ...x, minutes: e.target.value ? Number(e.target.value) : undefined } : x)) })} />
-              <div className="flex"><IconButton icon={ArrowUp} label="Move up" size={14} disabled={i === 0} onClick={() => move(i, -1)} /><IconButton icon={ArrowDown} label="Move down" size={14} disabled={i === r.steps.length - 1} onClick={() => move(i, 1)} /><IconButton icon={X} label="Remove step" size={14} onClick={() => setR({ ...r, steps: r.steps.filter((x) => x.id !== s.id) })} /></div>
+              <div className="col-span-2 flex sm:col-span-1"><IconButton icon={ArrowUp} label="Move up" size={14} disabled={i === 0} onClick={() => move(i, -1)} /><IconButton icon={ArrowDown} label="Move down" size={14} disabled={i === r.steps.length - 1} onClick={() => move(i, 1)} /><IconButton icon={X} label="Remove step" size={14} onClick={() => setR({ ...r, steps: r.steps.filter((x) => x.id !== s.id) })} /></div>
             </li>))}</ul>
           <div className="mt-2 flex gap-2"><Input aria-label="New step" value={step} onChange={(e) => setStep(e.target.value)} placeholder="Add a step" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addStep(); setErr({ ...err, steps: "" }); } }} /><Button variant="secondary" icon={Plus} onClick={() => { addStep(); setErr({ ...err, steps: "" }); }}>Add</Button></div>
           {err.steps && <p role="alert" className="mt-1 text-xs font-medium text-terracotta-deep">{err.steps}</p>}
@@ -135,11 +135,21 @@ function Products() {
     put("products", { ...f, name: f.name.trim(), openedOn: f.openedOn || undefined, expiresOn: f.expiresOn || undefined }); toast("Product saved"); setDlg(null);
   };
   return (<>
-    <div className="mb-4 flex flex-wrap items-center gap-3"><Segmented label="Filter products" value={filter} onChange={setFilter} options={[{ value: "all", label: "All" }, { value: "soon", label: "Expiring soon" }, { value: "expired", label: "Expired" }]} /><Button className="ml-auto" icon={Plus} onClick={() => setDlg("new")}>Add product</Button></div>
-    {list.length === 0 ? <Empty icon={Droplets} title={data.products.length ? "Nothing in this filter" : "Your shelf is empty"} body="Track products with opened and expiry dates. Dayform will remind you before they expire and you can attach them to routine steps." action={!data.products.length && <Button icon={Plus} onClick={() => setDlg("new")}>Add product</Button>} /> : (
-      <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-sm"><thead><tr className="eyebrow border-b border-line text-left"><th className="py-2 pr-3 font-semibold">Product</th><th className="py-2 pr-3 font-semibold">Category</th><th className="py-2 pr-3 font-semibold">Qty</th><th className="py-2 pr-3 font-semibold">Used in</th><th className="py-2 pr-3 font-semibold">Expiry</th><th /></tr></thead>
+    <div className="mb-4 flex flex-wrap items-center gap-3"><Segmented label="Filter products" value={filter} onChange={setFilter} options={[{ value: "all", label: "All" }, { value: "soon", label: "Expiring soon" }, { value: "expired", label: "Expired" }]} /><Button className="w-full sm:ml-auto sm:w-auto" icon={Plus} onClick={() => setDlg("new")}>Add product</Button></div>
+    {list.length === 0 ? <Empty icon={Droplets} title={data.products.length ? "Nothing in this filter" : "Your shelf is empty"} body="Track products with opened and expiry dates. Dayform will remind you before they expire and you can attach them to routine steps." action={!data.products.length && <Button icon={Plus} onClick={() => setDlg("new")}>Add product</Button>} /> : (<>
+      <ul className="md:hidden">{list.map((p) => { const s = status(p); const used = data.routines.filter((r) => r.steps.some((x) => x.productId === p.id)).length; return (
+        <li key={p.id} className="flex items-start gap-3 border-b border-line py-3">
+          <button className="min-w-0 flex-1 text-left" onClick={() => setDlg(p)}>
+            <p className="font-medium">{p.name}</p>
+            <p className="text-xs text-muted">{p.brand} · {p.category} · qty {p.quantity}{used ? ` · ${used} routine${used > 1 ? "s" : ""}` : ""}</p>
+            <div className="mt-1"><Badge tone={s.t}>{s.l}</Badge></div>
+          </button>
+          <IconButton icon={Trash2} label={`Delete ${p.name}`} size={14} onClick={() => setConfirm(p)} />
+        </li>); })}</ul>
+      <div className="hidden overflow-x-auto md:block"><table className="w-full min-w-[560px] text-sm"><thead><tr className="eyebrow border-b border-line text-left"><th className="py-2 pr-3 font-semibold">Product</th><th className="py-2 pr-3 font-semibold">Category</th><th className="py-2 pr-3 font-semibold">Qty</th><th className="py-2 pr-3 font-semibold">Used in</th><th className="py-2 pr-3 font-semibold">Expiry</th><th /></tr></thead>
         <tbody>{list.map((p) => { const s = status(p); const used = data.routines.filter((r) => r.steps.some((x) => x.productId === p.id)).length; return (
-          <tr key={p.id} className="border-b border-line hover:bg-sage-soft/50"><td className="py-2.5 pr-3"><button className="text-left font-medium hover:underline" onClick={() => setDlg(p)}>{p.name}</button><p className="text-xs text-muted">{p.brand}</p></td><td className="pr-3 text-muted">{p.category}</td><td className="tnum pr-3">{p.quantity}</td><td className="tnum pr-3 text-muted">{used ? `${used} routine${used > 1 ? "s" : ""}` : "—"}</td><td className="pr-3"><Badge tone={s.t}>{s.l}</Badge></td><td className="text-right"><IconButton icon={Trash2} label={`Delete ${p.name}`} size={14} onClick={() => setConfirm(p)} /></td></tr>); })}</tbody></table></div>)}
+          <tr key={p.id} className="border-b border-line hover:bg-sage-soft/50"><td className="py-2.5 pr-3"><button className="text-left font-medium hover:underline" onClick={() => setDlg(p)}>{p.name}</button><p className="text-xs text-muted">{p.brand}</p></td><td className="pr-3 text-muted">{p.category}</td><td className="tnum pr-3">{p.quantity}</td><td className="tnum pr-3 text-muted">{used ? `${used} routine${used > 1 ? "s" : ""}` : "—"}</td><td className="pr-3"><Badge tone={s.t}>{s.l}</Badge></td><td className="text-right"><IconButton icon={Trash2} label={`Delete ${p.name}`} size={14} onClick={() => setConfirm(p)} /></td></tr>); })}</tbody></table></div>
+    </>)}
     <Dialog open={!!dlg} onClose={() => setDlg(null)} title={dlg === "new" ? "Add product" : "Edit product"} footer={<><Button variant="secondary" onClick={() => setDlg(null)}>Cancel</Button><Button onClick={save}>Save</Button></>}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <Field label="Name" error={err}>{(id) => <Input id={id} value={f.name} onChange={(e) => { setF({ ...f, name: e.target.value }); setErr(""); }} invalid={!!err} />}</Field>

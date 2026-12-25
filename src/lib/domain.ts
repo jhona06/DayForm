@@ -1,6 +1,6 @@
 import type { CalEvent, Category, Collections, Goal, Habit, HabitLog, LifeArea, Profile, Task } from "./types";
 import { addDays, diffDays, dow, fmtShort, inRange, monthKey, monthRange, nextOccurrence, nowTime, occursOn, startOfWeek, timeToMin, todayISO, weekDays } from "./dates";
-import { PALETTE, pct, sum } from "./utils";
+import { PALETTE, pct, recolorLegacy, sum } from "./utils";
 
 export const DEFAULT_ACTIVITY_TYPES = ["Gym", "Yoga", "Cardio", "Walking", "Running", "Cycling", "Swimming", "Stretching"];
 
@@ -33,9 +33,9 @@ export const defaultCategories = (): Category[] => [
 ];
 
 export const AREAS: { key: LifeArea; label: string; color: string }[] = [
-  { key: "work", label: "Work", color: "#315B47" },
+  { key: "work", label: "Work", color: "#7C3336" },
   { key: "fitness", label: "Fitness", color: "#D68C70" },
-  { key: "selfcare", label: "Self-care", color: "#7E9C86" },
+  { key: "selfcare", label: "Self-care", color: "#C47A72" },
   { key: "finance", label: "Finances", color: "#C9A55F" },
   { key: "growth", label: "Growth", color: "#4F7A8A" },
 ];
@@ -66,11 +66,11 @@ export function agendaFor(day: string, d: Collections): AgendaItem[] {
   const dowN = dow(day);
   for (const e of d.events) {
     if (eventOccurs(e, day))
-      out.push({ key: `e-${e.id}-${day}`, kind: "event", id: e.id, title: e.title, date: day, time: e.allDay ? undefined : e.startTime, endTime: e.allDay ? undefined : e.endTime, allDay: e.allDay, color: e.color, sub: e.location });
+      out.push({ key: `e-${e.id}-${day}`, kind: "event", id: e.id, title: e.title, date: day, time: e.allDay ? undefined : e.startTime, endTime: e.allDay ? undefined : e.endTime, allDay: e.allDay, color: recolorLegacy(e.color), sub: e.location });
   }
   for (const t of d.tasks) {
     if (t.archived || !t.due || t.due !== day) continue;
-    out.push({ key: `t-${t.id}`, kind: "task", id: t.id, title: t.title, date: day, time: t.dueTime, color: t.priority === "high" ? "#D68C70" : "#315B47", done: t.status === "done", sub: t.priority + " priority" });
+    out.push({ key: `t-${t.id}`, kind: "task", id: t.id, title: t.title, date: day, time: t.dueTime, color: t.priority === "high" ? "#D68C70" : "#7C3336", done: t.status === "done", sub: t.priority + " priority" });
   }
   for (const w of d.workouts) {
     if (w.date === day) out.push({ key: `w-${w.id}`, kind: "workout", id: w.id, title: w.title, date: day, time: w.time, color: "#B5683F", done: w.status === "done", sub: `${w.type} · ${w.minutes} min` });
@@ -78,7 +78,7 @@ export function agendaFor(day: string, d: Collections): AgendaItem[] {
   for (const r of d.routines) {
     if (r.archived || !r.days.includes(dowN)) continue;
     const log = d.routineLogs.find((l) => l.routineId === r.id && l.date === day);
-    out.push({ key: `r-${r.id}-${day}`, kind: "routine", id: r.id, title: r.name, date: day, time: r.time, color: "#7E9C86", done: !!log && r.steps.length > 0 && r.steps.every((s) => log.stepIds.includes(s.id)), sub: `${r.steps.length} steps` });
+    out.push({ key: `r-${r.id}-${day}`, kind: "routine", id: r.id, title: r.name, date: day, time: r.time, color: "#C47A72", done: !!log && r.steps.length > 0 && r.steps.every((s) => log.stepIds.includes(s.id)), sub: `${r.steps.length} steps` });
   }
   for (const b of d.recurring) {
     if (b.active && b.nextDate === day && b.kind !== "income")
@@ -258,4 +258,4 @@ export function notifications(d: Collections, today = todayISO(), time = nowTime
 }
 
 export const catName = (cats: Category[], id?: string) => cats.find((c) => c.id === id)?.name ?? "Uncategorised";
-export const catColor = (cats: Category[], id?: string) => cats.find((c) => c.id === id)?.color ?? "#8B8A6B";
+export const catColor = (cats: Category[], id?: string) => recolorLegacy(cats.find((c) => c.id === id)?.color ?? "#8B8A6B");

@@ -43,8 +43,8 @@ export function TaskRow({ t, onOpen, compact }: { t: Task; onOpen: (t: Task) => 
         )}
       </button>
       <PriorityDot p={t.priority} />
-      {t.due && <span className={cn("tnum w-20 shrink-0 text-right text-xs", over ? "font-semibold text-terracotta-deep" : "text-muted")}>{over && <AlertCircle size={11} className="mr-1 inline -mt-0.5" />}{relativeDay(t.due)}</span>}
-      {t.status !== "done" && <IconButton icon={Timer} label={`Focus on ${t.title}`} size={15} className="opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => startFocus(t.id)} />}
+      {t.due && <span className={cn("tnum max-w-[4.75rem] shrink-0 text-right text-xs sm:w-20", over ? "font-semibold text-terracotta-deep" : "text-muted")}>{over && <AlertCircle size={11} className="mr-1 inline -mt-0.5" />}{relativeDay(t.due)}</span>}
+      {t.status !== "done" && <IconButton icon={Timer} label={`Focus on ${t.title}`} size={15} className="hover-reveal opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => startFocus(t.id)} />}
     </div>
   );
 }
@@ -104,19 +104,23 @@ export function WorkModule() {
 
       {tab === "tasks" && (
         <div className="mt-5">
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <div className="relative min-w-48 flex-1 sm:max-w-xs">
+          <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="relative w-full sm:min-w-48 sm:max-w-xs sm:flex-1">
               <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
               <Input aria-label="Filter tasks" placeholder="Filter tasks" className="pl-8" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
             </div>
-            <Select aria-label="Project filter" className="w-auto" value={f.project} onChange={(e) => setF({ ...f, project: e.target.value })}><option value="">All projects</option><option value="none">No project</option>{data.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
-            <Select aria-label="Priority filter" className="w-auto" value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}><option value="">Any priority</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></Select>
-            <Select aria-label="Category filter" className="w-auto" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">All categories</option>{data.categories.filter((c) => c.scope === "task").map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
-            <Select aria-label="Status filter" className="w-auto" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="open">Open</option><option value="all">All</option><option value="todo">To do</option><option value="doing">In progress</option><option value="done">Done</option></Select>
-            <Select aria-label="Sort tasks" className="w-auto" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}><option value="due">Sort: due date</option><option value="priority">Sort: priority</option><option value="title">Sort: title</option><option value="created">Sort: newest</option></Select>
+            <div className="grid grid-cols-2 gap-2 sm:contents">
+            <Select aria-label="Project filter" className="w-full sm:w-auto" value={f.project} onChange={(e) => setF({ ...f, project: e.target.value })}><option value="">All projects</option><option value="none">No project</option>{data.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
+            <Select aria-label="Priority filter" className="w-full sm:w-auto" value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value })}><option value="">Any priority</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></Select>
+            <Select aria-label="Category filter" className="w-full sm:w-auto" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })}><option value="">All categories</option>{data.categories.filter((c) => c.scope === "task").map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</Select>
+            <Select aria-label="Status filter" className="w-full sm:w-auto" value={f.status} onChange={(e) => setF({ ...f, status: e.target.value })}><option value="open">Open</option><option value="all">All</option><option value="todo">To do</option><option value="doing">In progress</option><option value="done">Done</option></Select>
+            <Select aria-label="Sort tasks" className="w-full sm:w-auto" value={f.sort} onChange={(e) => setF({ ...f, sort: e.target.value })}><option value="due">Sort: due date</option><option value="priority">Sort: priority</option><option value="title">Sort: title</option><option value="created">Sort: newest</option></Select>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
             <Button variant={f.archived ? "primary" : "ghost"} size="sm" icon={Archive} onClick={() => setF({ ...f, archived: !f.archived })}>Archived</Button>
             {filterActive && <Button variant="ghost" size="sm" onClick={() => setF({ q: "", project: "", priority: "", category: "", status: "open", sort: f.sort, archived: false })}>Clear filters</Button>}
-            <div className="ml-auto"><Segmented label="View" value={view} onChange={setView} options={[{ value: "list", label: "List", icon: List }, { value: "board", label: "Board", icon: Columns3 }, { value: "calendar", label: "Calendar", icon: CalendarDays }]} /></div>
+            <div className="sm:ml-auto"><Segmented label="View" value={view} onChange={setView} options={[{ value: "list", label: "List", icon: List }, { value: "board", label: "Board", icon: Columns3 }, { value: "calendar", label: "Calendar", icon: CalendarDays }]} /></div>
+            </div>
           </div>
           {view === "list" && (
             filtered.length === 0 ? (
@@ -203,20 +207,20 @@ function TaskCalendar({ tasks, onOpen, onAdd, weekStartsOn }: { tasks: Task[]; o
   const undated = tasks.filter((t) => !t.due && t.status !== "done").length;
   return (
     <div>
-      <div className="mb-3 flex items-center gap-2"><IconButton icon={ChevronLeft} label="Previous month" onClick={() => setAnchor(addMonths(anchor, -1))} /><h3 className="min-w-36 text-center text-base font-semibold">{fmtMonth(anchor)}</h3><IconButton icon={ChevronRight} label="Next month" onClick={() => setAnchor(addMonths(anchor, 1))} /><Button variant="ghost" size="sm" onClick={() => setAnchor(today)}>Today</Button>
-        <span className="ml-auto text-xs text-muted">Drag a task onto another day to reschedule{undated ? ` · ${undated} without a date` : ""}</span></div>
+      <div className="mb-3 flex flex-wrap items-center gap-2"><IconButton icon={ChevronLeft} label="Previous month" onClick={() => setAnchor(addMonths(anchor, -1))} /><h3 className="min-w-0 flex-1 text-center text-base font-semibold sm:min-w-36 sm:flex-none">{fmtMonth(anchor)}</h3><IconButton icon={ChevronRight} label="Next month" onClick={() => setAnchor(addMonths(anchor, 1))} /><Button variant="ghost" size="sm" onClick={() => setAnchor(today)}>Today</Button>
+        <span className="w-full text-xs text-muted sm:ml-auto sm:w-auto">Tap a day to add a task{undated ? ` · ${undated} without a date` : ""}</span></div>
       <div className="grid grid-cols-7 border-l border-t border-line text-xs">
-        {names.map((n) => <div key={n} className="border-b border-r border-line bg-paper px-2 py-1.5 font-semibold text-muted">{n}</div>)}
+        {names.map((n) => <div key={n} className="border-b border-r border-line bg-paper px-1 py-1.5 text-center font-semibold text-muted sm:px-2 sm:text-left"><span className="sm:hidden">{n[0]}</span><span className="hidden sm:inline">{n}</span></div>)}
         {days.map((d) => {
           const items = tasks.filter((t) => t.due === d);
           const inMonth = d.slice(0, 7) === anchor.slice(0, 7);
           return (
-            <div key={d} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const t = data.tasks.find((x) => x.id === e.dataTransfer.getData("text/plain")); if (t && t.due !== d) { put("tasks", { ...t, due: d }); toast(`Moved to ${fmtShort(d)}`); } }}
-              className={cn("group min-h-24 border-b border-r border-line p-1", !inMonth && "bg-paper/50 text-faint", d === today && "bg-sage-soft")}>
+            <div key={d} onClick={() => onAdd(d)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const t = data.tasks.find((x) => x.id === e.dataTransfer.getData("text/plain")); if (t && t.due !== d) { put("tasks", { ...t, due: d }); toast(`Moved to ${fmtShort(d)}`); } }}
+              className={cn("group min-h-24 cursor-pointer border-b border-r border-line p-1", !inMonth && "bg-paper/50 text-faint", d === today && "bg-sage-soft")}>
               <div className="flex items-center justify-between"><span className={cn("tnum flex h-5 w-5 items-center justify-center rounded-full text-[11px]", d === today && "bg-forest font-bold text-ivory")}>{Number(d.slice(8))}</span>
-                <button aria-label={`Add task on ${d}`} className="rounded p-0.5 text-faint opacity-0 hover:bg-sage group-hover:opacity-100 focus:opacity-100" onClick={() => onAdd(d)}><Plus size={12} /></button></div>
+                <button aria-label={`Add task on ${d}`} className="hover-reveal rounded p-1 text-faint opacity-0 hover:bg-sage group-hover:opacity-100 focus:opacity-100 sm:opacity-0" onClick={(e) => { e.stopPropagation(); onAdd(d); }}><Plus size={12} /></button></div>
               <div className="mt-0.5 space-y-0.5">
-                {items.slice(0, 3).map((t) => <button key={t.id} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)} onClick={() => onOpen(t)} className={cn("block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium", t.status === "done" ? "bg-line text-muted line-through" : t.priority === "high" ? "bg-[#f6ddd2] text-terracotta-deep" : "bg-sage text-forest-deep")}>{t.title}</button>)}
+                {items.slice(0, 3).map((t) => <button key={t.id} draggable onDragStart={(e) => e.dataTransfer.setData("text/plain", t.id)} onClick={(e) => { e.stopPropagation(); onOpen(t); }} className={cn("block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium", t.status === "done" ? "bg-line text-muted line-through" : t.priority === "high" ? "bg-[#f6ddd2] text-terracotta-deep" : "bg-sage text-forest-deep")}>{t.title}</button>)}
                 {items.length > 3 && <p className="px-1 text-[11px] text-muted">+{items.length - 3} more</p>}
               </div>
             </div>
@@ -299,11 +303,11 @@ function Analytics() {
   const weeks = Array.from({ length: 8 }, (_, i) => startOfWeek(addDays(today, -7 * (7 - i)), profile.weekStartsOn));
   const weekly = weeks.map((w) => {
     const e = addDays(w, 6);
-    return { label: fmtShort(w), highlight: w === startOfWeek(today, profile.weekStartsOn), values: [{ name: "Completed", value: data.tasks.filter((t) => t.completedAt && t.completedAt.slice(0, 10) >= w && t.completedAt.slice(0, 10) <= e).length, color: "#315B47" }] };
+    return { label: fmtShort(w), highlight: w === startOfWeek(today, profile.weekStartsOn), values: [{ name: "Completed", value: data.tasks.filter((t) => t.completedAt && t.completedAt.slice(0, 10) >= w && t.completedAt.slice(0, 10) <= e).length, color: "#7C3336" }] };
   });
   const focusDays = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => ({ label: fmtShort(d).split(" ")[1], highlight: d === today, values: [{ name: "Minutes", value: sum(data.focusSessions.filter((s) => s.date === d).map((s) => s.minutes)), color: "#D68C70" }] }));
   const active = data.tasks.filter((t) => !t.archived);
-  const status = STATUS.map((s, i) => ({ label: s.label, value: active.filter((t) => t.status === s.key).length, color: ["#E9CFA0", "#D68C70", "#315B47"][i] }));
+  const status = STATUS.map((s, i) => ({ label: s.label, value: active.filter((t) => t.status === s.key).length, color: ["#E9CFA0", "#D68C70", "#7C3336"][i] }));
   const byCat = Object.entries(active.reduce<Record<string, number>>((m, t) => ((m[t.categoryId ?? ""] = (m[t.categoryId ?? ""] ?? 0) + 1), m), {})).map(([k, v]) => ({ label: k ? catName(data.categories, k) : "Uncategorised", value: v, color: k ? catColor(data.categories, k) : "#8B8A6B" }));
   const topFocus = [...data.tasks].filter((t) => (t.focusMinutes ?? 0) > 0).sort((a, b) => (b.focusMinutes ?? 0) - (a.focusMinutes ?? 0)).slice(0, 5);
   return (
@@ -313,8 +317,8 @@ function Analytics() {
         <BarChart data={focusDays} format={(n) => `${n} min`} />
         <p className="mt-3 text-sm text-muted">{data.focusSessions.length === 0 ? "No sessions yet. Start a timer from any task to track focused time." : `${sum(data.focusSessions.map((s) => s.minutes))} minutes across ${plural(data.focusSessions.length, "session")}.`}</p>
       </Section>
-      <Section title="Task status"><div className="flex items-center gap-6"><Donut data={status} center={String(active.length)} sub="tasks" /><ul className="space-y-1.5 text-sm">{status.map((s) => <li key={s.label} className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />{s.label}<span className="tnum ml-2 text-muted">{s.value}</span></li>)}</ul></div></Section>
-      <Section title="By category"><div className="flex items-center gap-6"><Donut data={byCat} center={String(byCat.length)} sub="categories" /><ul className="space-y-1.5 text-sm">{byCat.map((s) => <li key={s.label} className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />{s.label}<span className="tnum ml-2 text-muted">{s.value}</span></li>)}</ul></div></Section>
+      <Section title="Task status"><div className="flex flex-wrap items-center gap-6"><Donut data={status} center={String(active.length)} sub="tasks" /><ul className="space-y-1.5 text-sm">{status.map((s) => <li key={s.label} className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />{s.label}<span className="tnum ml-2 text-muted">{s.value}</span></li>)}</ul></div></Section>
+      <Section title="By category"><div className="flex flex-wrap items-center gap-6"><Donut data={byCat} center={String(byCat.length)} sub="categories" /><ul className="space-y-1.5 text-sm">{byCat.map((s) => <li key={s.label} className="flex items-center gap-2"><i className="h-2.5 w-2.5 rounded-sm" style={{ background: s.color }} />{s.label}<span className="tnum ml-2 text-muted">{s.value}</span></li>)}</ul></div></Section>
       <Section title="Most focused tasks">{topFocus.length === 0 ? <p className="text-sm text-muted">Focus time logged against tasks will appear here.</p> : topFocus.map((t) => <div key={t.id} className="flex justify-between border-b border-line py-2 text-sm last:border-0"><span className="truncate">{t.title}</span><span className="tnum text-muted">{t.focusMinutes}m</span></div>)}</Section>
       <Section title="Subtask completion">{(() => { const withSubs = active.filter((t) => t.subtasks.length); return withSubs.length === 0 ? <p className="text-sm text-muted">Break tasks into subtasks to track finer progress.</p> : withSubs.slice(0, 6).map((t) => <div key={t.id} className="py-2"><div className="mb-1 flex justify-between text-sm"><span className="truncate">{t.title}</span><span className="tnum text-muted">{taskProgress(t)}%</span></div><Progress value={taskProgress(t)} /></div>); })()}</Section>
     </div>

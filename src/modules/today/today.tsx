@@ -15,7 +15,7 @@ import { addDays, diffDays, fmtLong, fmtShort, fmtTime, greeting, nowTime, today
 import { AREAS, agendaFor, habitScheduledOn, habitStats, isOverdue, lifeBalance, monthSummary, notifications } from "@/lib/domain";
 import { monthKey } from "@/lib/dates";
 import { catName } from "@/lib/domain";
-import { money, plural } from "@/lib/utils";
+import { cn, money, plural } from "@/lib/utils";
 import type { Task } from "@/lib/types";
 
 export function TodayModule() {
@@ -84,7 +84,7 @@ export function TodayModule() {
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow mb-1.5">{fmtLong(today)}</p>
-          <h1 className="font-serif text-[34px] leading-tight sm:text-[42px]">{greeting()}, <span className="text-forest">{profile.name}</span></h1>
+          <h1 className="font-serif text-[30px] leading-tight sm:text-[42px]">{greeting()}, <span className="text-forest">{profile.name}</span></h1>
         </div>
         <div className="flex gap-2"><Button variant="secondary" icon={Timer} onClick={() => startFocus()}>Start focus</Button><Button icon={Plus} onClick={() => openCapture("task")}>Add task</Button></div>
       </header>
@@ -106,7 +106,7 @@ export function TodayModule() {
           {attention.length > 0 && (
             <Section title="Needs attention" action={<span className="text-xs text-muted">{attention.length} items</span>}>
               <ul className="divide-y divide-line">{attention.map((n) => (
-                <li key={n.id}><button onClick={() => router.push(n.href)} className="flex w-full items-center gap-3 py-2.5 text-left hover:bg-sage-soft/60"><AlertTriangle size={15} className={n.tone === "alert" ? "text-terracotta-deep" : "text-sand-deep"} /><span className="flex-1 truncate text-sm font-medium">{n.title}</span><span className="text-xs text-muted">{n.detail}</span></button></li>
+                <li key={n.id}><button onClick={() => router.push(n.href)} className="flex w-full items-start gap-3 py-2.5 text-left hover:bg-sage-soft/60 sm:items-center"><AlertTriangle size={15} className={cn("mt-0.5 shrink-0 sm:mt-0", n.tone === "alert" ? "text-terracotta-deep" : "text-sand-deep")} /><span className="min-w-0 flex-1 text-sm font-medium sm:truncate">{n.title}</span><span className="max-w-[40%] shrink-0 text-right text-xs text-muted sm:max-w-none">{n.detail}</span></button></li>
               ))}</ul>
             </Section>
           )}
@@ -171,7 +171,7 @@ export function TodayModule() {
                 <span className={`flex-1 text-sm ${r.done ? "text-faint line-through" : ""}`}>{r.title}</span>
                 <span className={`tnum text-xs ${r.date < today && !r.done ? "font-semibold text-terracotta-deep" : "text-muted"}`}>{r.date < today ? fmtShort(r.date) : r.time ? fmtTime(r.time) : ""}</span>
               </li>))}</ul>
-            <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); addReminder(); }}><Input aria-label="New reminder for today" value={rem} onChange={(e) => setRem(e.target.value)} placeholder="Remind me today to…" /><Button variant="secondary" type="submit" aria-label="Add reminder" icon={Plus} /></form>
+            <form className="mt-2 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); addReminder(); }}><Input aria-label="New reminder for today" value={rem} onChange={(e) => setRem(e.target.value)} placeholder="Remind me today to…" /><Button variant="secondary" type="submit" aria-label="Add reminder" icon={Plus} className="sm:shrink-0" /></form>
           </Section>
 
           <Section title="Life balance" note="last 7 days" action={<Link href="/review" className="text-xs font-medium text-forest hover:underline">Weekly review</Link>}>

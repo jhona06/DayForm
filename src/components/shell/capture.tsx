@@ -113,14 +113,14 @@ export function CaptureDialog() {
           <Field label="How often?">{(id) => <Select id={id} value={f.freq} onChange={(e) => set("freq", e.target.value)}><option value="daily">Every day</option><option value="weekly">Three times a week</option></Select>}</Field>
         )}
         {kind === "event" && (
-          <div className="grid grid-cols-3 gap-3">
-            <Field label="Date" className="col-span-3 sm:col-span-1">{(id) => <Input id={id} type="date" value={f.date ?? ""} onChange={(e) => set("date", e.target.value)} />}</Field>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Field label="Date" className="col-span-2 sm:col-span-1">{(id) => <Input id={id} type="date" value={f.date ?? ""} onChange={(e) => set("date", e.target.value)} />}</Field>
             <Field label="Starts">{(id) => <Input id={id} type="time" value={f.start ?? ""} onChange={(e) => set("start", e.target.value)} />}</Field>
             <Field label="Ends" error={errors.end}>{(id) => <Input id={id} type="time" value={f.end ?? ""} onChange={(e) => set("end", e.target.value)} invalid={!!errors.end} />}</Field>
           </div>
         )}
       </form>
-      <p className="mt-4 text-xs text-muted">Shortcut: <kbd className="rounded border border-line px-1">Ctrl</kbd> + <kbd className="rounded border border-line px-1">J</kbd> opens this from anywhere.</p>
+      <p className="mt-4 hidden text-xs text-muted sm:block">Shortcut: <kbd className="rounded border border-line px-1">Ctrl</kbd> + <kbd className="rounded border border-line px-1">J</kbd> opens this from anywhere.</p>
     </Dialog>
   );
 }

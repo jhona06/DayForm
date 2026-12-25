@@ -59,7 +59,7 @@ export function NotebookModule() {
     <>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div><p className="eyebrow mb-1">Notebook & journal</p><h1 className="text-[26px] font-bold sm:text-[30px]">Write it down</h1></div>
-        <div className="flex gap-2"><Button variant="secondary" icon={BookOpen} onClick={todayJournal}>Today&apos;s journal</Button>
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto"><Button variant="secondary" icon={BookOpen} onClick={todayJournal}>Today&apos;s journal</Button>
           <Menu trigger={({ toggle }) => <Button variant="secondary" icon={Copy} onClick={toggle}>From template</Button>}>{(close) => templates.length === 0 ? <p className="px-3 py-2 text-sm text-muted">No templates yet. Create a note and set its type to Template.</p> : templates.map((t) => <MenuItem key={t.id} onClick={() => { close(); create({ title: t.title.replace(/template/i, "").trim() || "Untitled", body: t.body, tags: t.tags.filter((x) => x !== "template"), kind: "note" }); }}>{t.title}</MenuItem>)}</Menu>
           <Button icon={FilePlus2} onClick={() => create()}>New note</Button></div>
       </header>
@@ -70,7 +70,7 @@ export function NotebookModule() {
           <NavBtn f={{ type: "journal" }} label="Journal" icon={BookOpen} n={count((n) => n.kind === "journal")} />
           <NavBtn f={{ type: "idea" }} label="Content ideas" icon={Lightbulb} n={count((n) => n.kind === "idea")} />
           <NavBtn f={{ type: "template" }} label="Templates" icon={Copy} n={count((n) => n.kind === "template")} />
-          <div className="flex items-center justify-between px-2.5 pt-4"><span className="eyebrow">Folders</span><IconButton icon={FolderPlus} label="New folder" size={14} className="!h-6 !w-6" onClick={() => { setFolderName(""); setFolderDlg(true); }} /></div>
+          <div className="flex items-center justify-between px-2.5 pt-4"><span className="eyebrow">Folders</span><IconButton icon={FolderPlus} label="New folder" size={14} onClick={() => { setFolderName(""); setFolderDlg(true); }} /></div>
           {data.folders.map((f) => <NavBtn key={f.id} f={{ type: "folder", value: f.name }} label={f.name} n={count((n) => n.folder === f.name)} />)}
           {tags.length > 0 && <p className="eyebrow px-2.5 pt-4">Tags</p>}
           {tags.map((t) => <NavBtn key={t} f={{ type: "tag", value: t }} label={`# ${t}`} />)}

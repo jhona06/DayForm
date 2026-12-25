@@ -34,7 +34,7 @@ export function Logo({ size = 28 }: { size?: number }) {
   return (
     <span className="flex items-center gap-2.5">
       <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-        <rect width="32" height="32" rx="8" fill="#315B47" />
+        <rect width="32" height="32" rx="8" fill="#7C3336" />
         <path d="M9 22V10h6.2c4 0 6.8 2.4 6.8 6s-2.8 6-6.8 6H9Z" fill="none" stroke="#F5F3ED" strokeWidth="2.2" strokeLinejoin="round" />
         <circle cx="21.5" cy="10.5" r="2.4" fill="#D68C70" />
       </svg>
@@ -77,7 +77,7 @@ function Notifications() {
   const dismiss = (ids: string[]) => update({ dismissedNotifications: [...new Set([...(profile.dismissedNotifications ?? []), ...ids])].slice(-300) });
   return (
     <Menu trigger={({ toggle }) => (
-      <button type="button" onClick={toggle} aria-label={`Notifications, ${list.length} unread`} className="relative inline-flex h-9 w-9 items-center justify-center rounded-md text-muted hover:bg-sage-soft hover:text-ink">
+      <button type="button" onClick={toggle} aria-label={`Notifications, ${list.length} unread`} className="relative inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-sage-soft hover:text-ink sm:h-9 sm:w-9">
         <Bell size={18} />
         {list.length > 0 && <span className="tnum absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-terracotta-deep px-1 text-[10px] font-bold text-white">{list.length > 9 ? "9+" : list.length}</span>}
       </button>
@@ -93,7 +93,7 @@ function Notifications() {
                 <button className="min-w-0 flex-1 text-left" onClick={() => { close(); router.push(n.href); }}>
                   <p className="truncate text-sm font-medium">{n.title}</p><p className="text-xs text-muted">{n.detail}</p>
                 </button>
-                <IconButton icon={Check} label="Dismiss" size={14} className="opacity-0 group-hover:opacity-100 focus:opacity-100" onClick={() => dismiss([n.id])} />
+                <IconButton icon={Check} label="Dismiss" size={14} className="hover-reveal opacity-0 group-hover:opacity-100 focus:opacity-100" onClick={() => dismiss([n.id])} />
               </div>
             ))}
           </div>
@@ -110,6 +110,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [drawer, setDrawer] = useState(false);
   const path = usePathname();
   useEffect(() => setDrawer(false), [path]);
+  useEffect(() => {
+    if (!drawer) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, [drawer]);
 
   if (status === "loading")
     return (
@@ -144,21 +150,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-ivory/95 px-3 backdrop-blur-sm sm:px-6">
+        <header className="sticky top-0 z-30 flex min-h-14 items-center gap-2 border-b border-line bg-ivory/95 px-3 pt-[env(safe-area-inset-top)] backdrop-blur-sm sm:px-6">
           <IconButton icon={MenuIcon} label="Open menu" className="lg:hidden" onClick={() => setDrawer(true)} size={20} />
-          <button onClick={() => setSearchOpen(true)} className="flex h-9 min-w-0 max-w-md flex-1 items-center gap-2 rounded-md border border-line-strong bg-paper px-3 text-left text-sm text-faint hover:border-forest" aria-label="Search everything">
+          <button onClick={() => setSearchOpen(true)} className="hidden h-9 min-w-0 max-w-md flex-1 items-center gap-2 rounded-md border border-line-strong bg-paper px-3 text-left text-sm text-faint hover:border-forest sm:flex" aria-label="Search everything">
             <Search size={15} aria-hidden /><span className="flex-1 truncate">Search everything</span>
             <kbd className="hidden rounded border border-line px-1.5 text-[11px] sm:block">Ctrl K</kbd>
           </button>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex items-center gap-1">
+            <IconButton icon={Search} label="Search everything" className="sm:hidden" onClick={() => setSearchOpen(true)} size={18} />
             {focus.active ? (
               <Button variant="accent" size="sm" icon={Timer} onClick={() => setFocusOpen(true)}><span className="tnum">{String(Math.floor(focus.remaining / 60)).padStart(2, "0")}:{String(focus.remaining % 60).padStart(2, "0")}</span></Button>
             ) : (
-              <IconButton icon={Timer} label="Start focus mode" onClick={() => startFocus()} size={18} className="h-9 w-9" />
+              <IconButton icon={Timer} label="Start focus mode" onClick={() => startFocus()} size={18} />
             )}
             <Notifications />
-            <Button icon={Plus} onClick={() => openCapture()} aria-label="Quick capture"><span className="hidden sm:inline">Quick capture</span></Button>
-            <Link href="/settings" aria-label="Preferences" className="ml-1 flex h-9 w-9 items-center justify-center rounded-full bg-forest font-display text-sm font-bold text-ivory">{profile.name.trim().charAt(0).toUpperCase() || "D"}</Link>
+            <span className="hidden sm:inline-flex"><Button icon={Plus} onClick={() => openCapture()} aria-label="Quick capture">Quick capture</Button></span>
+            <Link href="/settings" aria-label="Preferences" className="ml-1 flex h-10 w-10 items-center justify-center rounded-full bg-forest font-display text-sm font-bold text-ivory sm:h-9 sm:w-9">{profile.name.trim().charAt(0).toUpperCase() || "D"}</Link>
           </div>
         </header>
         {saveError && (
@@ -168,8 +175,29 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         )}
         {profile.hasDemo && demoCount > 0 && <DemoBanner />}
-        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 lg:px-8 lg:py-8 lg:pb-8">{children}</main>
       </div>
+      <nav aria-label="Primary" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden">
+        <div className="grid grid-cols-5">
+          {[
+            { href: "/", label: "Today", icon: LayoutDashboard },
+            { href: "/work", label: "Work", icon: CheckSquare },
+            { href: "/calendar", label: "Calendar", icon: CalendarDays },
+            { href: "/notebook", label: "Notes", icon: NotebookPen },
+          ].map(({ href, label, icon: Icon }) => {
+            const active = href === "/" ? path === "/" : path.startsWith(href);
+            return (
+              <Link key={href} href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium", active ? "text-forest" : "text-muted")}>
+                <Icon size={20} aria-hidden />{label}
+              </Link>
+            );
+          })}
+          <button type="button" onClick={() => openCapture()} className="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-forest">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest text-ivory"><Plus size={18} aria-hidden /></span>
+            Capture
+          </button>
+        </div>
+      </nav>
       <SearchDialog />
       <CaptureDialog />
       <FocusMode />

@@ -65,7 +65,7 @@ export function SearchDialog() {
           }} />
       </div>
       <div ref={listRef} className="scroll-thin mt-3 max-h-[50vh] overflow-y-auto" aria-live="polite">
-        {!q.trim() && <p className="py-10 text-center text-sm text-muted">Type to search across every module. Use ↑ ↓ and Enter to jump.</p>}
+        {!q.trim() && <p className="py-10 text-center text-sm text-muted">Type to search across every module.<span className="hidden sm:inline"> Use ↑ ↓ and Enter to jump.</span></p>}
         {q.trim() && hits.length === 0 && <p className="py-10 text-center text-sm text-muted">Nothing matches &ldquo;{q}&rdquo;.</p>}
         {Object.entries(groups).map(([g, ids]) => (
           <div key={g} className="mb-2">
@@ -73,8 +73,8 @@ export function SearchDialog() {
             {ids.map((i) => {
               const h = hits[i];
               return (
-                <button key={h.key} data-i={i} onClick={() => go(h)} onMouseMove={() => setIdx(i)} className={`flex w-full items-center gap-3 rounded-md px-2 py-2 text-left ${idx === i ? "bg-sage" : ""}`}>
-                  <h.icon size={16} className="shrink-0 text-forest" /><span className="min-w-0 flex-1 truncate text-sm font-medium">{h.title}</span><span className="shrink-0 text-xs text-muted">{h.sub}</span>
+                <button key={h.key} data-i={i} onClick={() => go(h)} onMouseMove={() => setIdx(i)} className={`flex w-full items-center gap-3 rounded-md px-2 py-2.5 text-left ${idx === i ? "bg-sage" : ""}`}>
+                  <h.icon size={16} className="shrink-0 text-forest" /><span className="min-w-0 flex-1 truncate text-sm font-medium">{h.title}</span><span className="hidden max-w-[40%] shrink-0 truncate text-xs text-muted sm:block">{h.sub}</span>
                 </button>
               );
             })}

@@ -1,7 +1,7 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { COLLECTION_NAMES, type Collections, type ColName, type Profile } from "./types";
-import { uid } from "./utils";
+import { recolorLegacy, uid } from "./utils";
 import { useToast } from "@/components/ui/toast";
 
 type Status = "loading" | "ready" | "error";
@@ -37,8 +37,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     fetch("/api/data", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error("bad status"))))
       .then((j: { collections: Collections }) => {
-        setData({ ...empty(), ...j.collections });
+        const next = { ...empty(), ...j.collections };
+        const ops: Op[] = [];
+        (["categories", "projects", "events", "habits"] as const).forEach((col) => {
+          const items = next[col] as { id: string; color: string }[];
+          const changed = items.filter((x) => recolorLegacy(x.color) !== x.color).map((x) => ({ ...x, color: recolorLegacy(x.color) }));
+          if (!changed.length) return;
+          const map = new Map(changed.map((x) => [x.id, x]));
+          next[col] = items.map((x) => map.get(x.id) ?? x) as never;
+          ops.push({ col, put: changed });
+        });
+        setData(next);
         setStatus("ready");
+        if (ops.length) fetch("/api/data", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ops }) }).catch(() => {});
       })
       .catch(() => setStatus("error"));
   }, []);

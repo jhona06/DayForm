@@ -18,7 +18,12 @@ export const plural = (n: number, w: string, p = w + "s") => `${n} ${n === 1 ? w
 export const groupBy = <T,>(xs: T[], k: (x: T) => string) =>
   xs.reduce<Record<string, T[]>>((m, x) => ((m[k(x)] ||= []).push(x), m), {});
 
-export const PALETTE = ["#315B47", "#D68C70", "#E9CFA0", "#7E9C86", "#B5683F", "#8B8A6B", "#4F7A8A", "#A9754F"];
+export const BRAND = "#7C3336";
+export const BRAND_SOFT = "#C47A72";
+export const PALETTE = [BRAND, "#D68C70", "#E9CFA0", BRAND_SOFT, "#B5683F", "#8B8A6B", "#4F7A8A", "#A9754F"];
+
+const LEGACY_COLORS: Record<string, string> = { "#315b47": BRAND, "#7e9c86": BRAND_SOFT };
+export const recolorLegacy = (color: string) => LEGACY_COLORS[color.toLowerCase()] ?? color;
 
 export function sanitizeHtml(html: string) {
   if (typeof document === "undefined") return html;

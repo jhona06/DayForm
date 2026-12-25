@@ -43,11 +43,11 @@ export function Onboarding() {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
-      <section className="flex flex-col justify-between bg-forest px-8 py-10 text-ivory sm:px-14">
+      <section className="order-2 flex flex-col justify-between bg-forest px-5 py-8 text-ivory sm:px-14 sm:py-10 lg:order-1">
         <div className="[&_span]:text-ivory"><Logo size={32} /></div>
-        <div className="my-14 max-w-lg">
-          <p className="font-serif text-4xl leading-tight sm:text-5xl">One calm place for the whole of your day.</p>
-          <p className="mt-5 text-[15px] leading-relaxed text-sage">Tasks, schedule, routines, workouts, money and notes share one memory, so finishing a workout or paying a bill updates everything that depends on it.</p>
+        <div className="my-8 max-w-lg lg:my-14">
+          <p className="font-serif text-3xl leading-tight sm:text-5xl">One calm place for the whole of your day.</p>
+          <p className="mt-4 text-[15px] leading-relaxed text-sage sm:mt-5">Tasks, schedule, routines, workouts, money and notes share one memory, so finishing a workout or paying a bill updates everything that depends on it.</p>
         </div>
         <ul className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
           {FEATURES.map(([I, t, d]) => (
@@ -55,7 +55,7 @@ export function Onboarding() {
           ))}
         </ul>
       </section>
-      <section className="flex items-center justify-center px-6 py-12">
+      <section className="order-1 flex items-center justify-center px-5 py-10 sm:px-6 sm:py-12 lg:order-2">
         <form className="w-full max-w-sm" onSubmit={(e) => { e.preventDefault(); start(false); }}>
           <h1 className="text-2xl font-bold">Set up your space</h1>
           <p className="mt-1.5 text-sm text-muted">It takes a few seconds. Your data is stored in the app&apos;s database, not just in this browser tab.</p>

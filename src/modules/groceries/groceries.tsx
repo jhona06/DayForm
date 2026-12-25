@@ -105,7 +105,7 @@ function Lists() {
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div><h2 className="text-xl font-bold">{current.name}</h2>
             <p className="tnum mt-1 text-sm text-muted">Estimated <strong className="text-ink">{money(est, cur)}</strong>{current.budget > 0 && <> · {est > current.budget ? <span className="font-semibold text-terracotta-deep">{money(est - current.budget, cur)} over budget</span> : <>{money(current.budget - est, cur)} left of {money(current.budget, cur)}</>}</>}</p></div>
-          <div className="flex gap-2"><Button variant="secondary" icon={Pencil} onClick={() => setDlg(current)}>Edit</Button><Button icon={ReceiptText} disabled={checked.length === 0} onClick={() => setFinish(true)}>Record spending ({money(spent, cur)})</Button></div>
+          <div className="flex w-full flex-wrap gap-2 sm:w-auto"><Button variant="secondary" icon={Pencil} onClick={() => setDlg(current)}>Edit</Button><Button icon={ReceiptText} disabled={checked.length === 0} onClick={() => setFinish(true)}>Record spending ({money(spent, cur)})</Button></div>
         </div>
         {current.budget > 0 && <Progress value={(est / current.budget) * 100} color={est > current.budget ? "var(--color-terracotta-deep)" : undefined} className="mb-5 !h-2" label="Budget" />}
         <form onSubmit={(e) => { e.preventDefault(); add(); }} className="mb-5 grid grid-cols-2 gap-2 border-y border-line py-3 sm:grid-cols-[1fr_72px_90px_100px_140px_auto]" noValidate>
@@ -125,7 +125,7 @@ function Lists() {
                 <span className={cn("flex-1 text-sm font-medium", i.checked && "text-faint line-through")}>{i.name}</span>
                 <span className="tnum text-xs text-muted">{i.quantity} {i.unit}</span>
                 <span className="tnum w-16 text-right text-sm">{i.price ? money(i.quantity * i.price, cur) : "—"}</span>
-                <IconButton icon={X} label={`Remove ${i.name}`} size={14} className="opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => del("groceryItems", i.id)} />
+                <IconButton icon={X} label={`Remove ${i.name}`} size={14} className="hover-reveal opacity-0 focus:opacity-100 group-hover:opacity-100" onClick={() => del("groceryItems", i.id)} />
               </div>))}
           </div>))}
         {checked.length > 0 && <button className="text-xs font-medium text-muted underline" onClick={() => items.filter((i) => i.checked).forEach((i) => put("groceryItems", { ...i, checked: false }))}>Uncheck all</button>}
@@ -167,15 +167,15 @@ function RecipeDialog({ target, onClose }: { target: Recipe | "new" | null; onCl
     <Dialog open={!!target} onClose={onClose} wide title={editing ? "Edit recipe" : "New recipe"} footer={<>{editing && <IconButton icon={Trash2} label="Delete recipe" className="mr-auto" onClick={() => setConfirm(true)} />}<Button variant="secondary" onClick={onClose}>Cancel</Button><Button onClick={save}>Save recipe</Button></>}>
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); save(); }}>
         <Field label="Title" error={err}>{(id) => <Input id={id} value={r.title} onChange={(e) => { setR({ ...r, title: e.target.value }); setErr(""); }} invalid={!!err} />}</Field>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Field label="Servings">{(id) => <Input id={id} type="number" min="1" value={r.servings} onChange={(e) => setR({ ...r, servings: Number(e.target.value) })} />}</Field>
           <Field label="Minutes">{(id) => <Input id={id} type="number" min="0" value={r.minutes} onChange={(e) => setR({ ...r, minutes: Number(e.target.value) })} />}</Field>
-          <Field label="Tags">{(id) => <Input id={id} value={tags} onChange={(e) => setTags(e.target.value)} placeholder="quick, vegetarian" />}</Field>
+          <Field label="Tags" className="col-span-2 sm:col-span-1">{(id) => <Input id={id} value={tags} onChange={(e) => setTags(e.target.value)} placeholder="quick, vegetarian" />}</Field>
         </div>
         <div><p className="mb-2 text-[13px] font-medium">Ingredients</p>
           {r.ingredients.map((i, k) => (
-            <div key={k} className="mb-1.5 grid grid-cols-[1fr_64px_80px_80px_auto] gap-1.5">
-              <Input aria-label="Ingredient" value={i.name} onChange={(e) => upIng(k, { name: e.target.value })} /><Input aria-label="Quantity" type="number" step="any" min="0" value={i.quantity} onChange={(e) => upIng(k, { quantity: Number(e.target.value) })} />
+            <div key={k} className="mb-2 grid grid-cols-2 gap-1.5 sm:grid-cols-[1fr_64px_80px_80px_auto]">
+              <Input aria-label="Ingredient" className="col-span-2 sm:col-span-1" value={i.name} onChange={(e) => upIng(k, { name: e.target.value })} /><Input aria-label="Quantity" type="number" step="any" min="0" value={i.quantity} onChange={(e) => upIng(k, { quantity: Number(e.target.value) })} />
               <Select aria-label="Unit" value={i.unit} onChange={(e) => upIng(k, { unit: e.target.value })}>{UNITS.map((u) => <option key={u}>{u}</option>)}</Select><Input aria-label="Price" type="number" step="0.01" min="0" value={i.price} onChange={(e) => upIng(k, { price: Number(e.target.value) })} />
               <IconButton icon={X} label="Remove ingredient" onClick={() => setR({ ...r, ingredients: r.ingredients.filter((_, n) => n !== k) })} />
             </div>))}
@@ -197,7 +197,7 @@ function Recipes() {
   const [q, setQ] = useState("");
   const list = data.recipes.filter((r) => `${r.title} ${r.tags.join(" ")} ${r.ingredients.map((i) => i.name).join(" ")}`.toLowerCase().includes(q.toLowerCase()));
   return (<>
-    <div className="mb-5 flex flex-wrap gap-2"><Input aria-label="Search recipes" placeholder="Search recipes or ingredients" className="max-w-xs" value={q} onChange={(e) => setQ(e.target.value)} /><Button className="ml-auto" icon={Plus} onClick={() => setDlg("new")}>New recipe</Button></div>
+    <div className="mb-5 flex flex-wrap gap-2"><Input aria-label="Search recipes" placeholder="Search recipes or ingredients" className="w-full sm:max-w-xs" value={q} onChange={(e) => setQ(e.target.value)} /><Button className="sm:ml-auto" icon={Plus} onClick={() => setDlg("new")}>New recipe</Button></div>
     {list.length === 0 ? <Empty icon={ChefHat} title={data.recipes.length ? "No recipes match" : "No saved recipes"} body="Save the meals you cook often. Their ingredients can be sent to any shopping list and scheduled in your meal plan." action={!data.recipes.length && <Button icon={Plus} onClick={() => setDlg("new")}>New recipe</Button>} /> : (
       <div className="grid gap-x-8 md:grid-cols-2 xl:grid-cols-3">{list.map((r) => (
         <button key={r.id} onClick={() => setDlg(r)} className="border-b border-line py-4 text-left hover:bg-sage-soft/50">
@@ -238,9 +238,33 @@ function MealPlan() {
   };
   const names = days;
   return (<>
-    <div className="mb-4 flex flex-wrap items-center gap-2"><IconButton icon={ChevronLeft} label="Previous week" onClick={() => setAnchor(addDays(anchor, -7))} /><span className="min-w-40 text-center font-semibold">{fmtShort(startOfWeek(anchor, profile.weekStartsOn))} – {fmtShort(addDays(startOfWeek(anchor, profile.weekStartsOn), 6))}</span><IconButton icon={ChevronRight} label="Next week" onClick={() => setAnchor(addDays(anchor, 7))} /><Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>This week</Button>
-      <Button className="ml-auto" variant="secondary" icon={ShoppingBasket} disabled={!entries.some((e) => e.recipeId)} onClick={() => { setListId(lists[0]?.id ?? ""); setPush(true); }}>Add week&apos;s ingredients to a list</Button></div>
-    <div className="overflow-x-auto"><div className="grid min-w-[760px] grid-cols-[84px_repeat(7,minmax(0,1fr))] border-l border-t border-line">
+    <div className="mb-4 flex flex-wrap items-center gap-2"><IconButton icon={ChevronLeft} label="Previous week" onClick={() => setAnchor(addDays(anchor, -7))} /><span className="min-w-0 flex-1 text-center font-semibold sm:min-w-40 sm:flex-none">{fmtShort(startOfWeek(anchor, profile.weekStartsOn))} – {fmtShort(addDays(startOfWeek(anchor, profile.weekStartsOn), 6))}</span><IconButton icon={ChevronRight} label="Next week" onClick={() => setAnchor(addDays(anchor, 7))} /><Button size="sm" variant="ghost" onClick={() => setAnchor(today)}>This week</Button>
+      <Button className="w-full sm:ml-auto sm:w-auto" variant="secondary" icon={ShoppingBasket} disabled={!entries.some((e) => e.recipeId)} onClick={() => { setListId(lists[0]?.id ?? ""); setPush(true); }}>Add week&apos;s ingredients to a list</Button></div>
+    <div className="space-y-4 md:hidden">
+      {days.map((d) => (
+        <section key={d} className={cn("rounded-lg border border-line p-3", d === today && "bg-sage-soft")}>
+          <h3 className={cn("mb-2 text-sm font-semibold", d === today && "text-forest-deep")}>{new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric" }).format(new Date(d + "T00:00"))}</h3>
+          {SLOTS.map((s) => {
+            const es = entries.filter((e) => e.date === d && e.slot === s);
+            return (
+              <div key={s} className="border-t border-line py-2">
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <p className="eyebrow capitalize">{s}</p>
+                  <button aria-label={`Plan ${s} on ${d}`} onClick={() => open(d, s)} className="inline-flex h-9 items-center gap-1 rounded-md px-2 text-xs font-medium text-forest hover:bg-sage"><Plus size={13} />Add</button>
+                </div>
+                {es.length === 0 ? <p className="text-xs text-faint">Nothing planned</p> : es.map((e) => (
+                  <div key={e.id} className="mb-1 flex items-start gap-1 rounded bg-sage px-2 py-1.5 text-sm font-medium text-forest-deep">
+                    <span className="flex-1">{e.title}</span>
+                    <button aria-label={`Remove ${e.title}`} onClick={() => del("mealPlan", e.id)} className="p-1"><X size={14} /></button>
+                  </div>
+                ))}
+              </div>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+    <div className="hidden overflow-x-auto md:block"><div className="grid min-w-[760px] grid-cols-[84px_repeat(7,minmax(0,1fr))] border-l border-t border-line">
       <div className="border-b border-r border-line" />
       {names.map((d) => <div key={d} className={cn("border-b border-r border-line px-2 py-1.5 text-xs font-semibold", d === today ? "bg-sage text-forest-deep" : "bg-paper text-muted")}>{new Intl.DateTimeFormat("en-US", { weekday: "short", day: "numeric" }).format(new Date(d + "T00:00"))}</div>)}
       {SLOTS.map((s) => (<div key={s} className="contents">

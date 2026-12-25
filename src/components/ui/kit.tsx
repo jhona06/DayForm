@@ -18,7 +18,7 @@ export function Button({ variant = "primary", size = "md", icon: Icon, className
     <button
       type="button"
       {...p}
-      className={cn("inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50", size === "sm" ? "h-8 px-2.5 text-[13px]" : "h-9 px-3.5 text-sm", variants[variant], className)}
+      className={cn("inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-50", size === "sm" ? "h-9 px-2.5 text-[13px] sm:h-8" : "h-10 px-3.5 text-sm sm:h-9", variants[variant], className)}
     >
       {Icon && <Icon size={size === "sm" ? 14 : 16} aria-hidden />}
       {children}
@@ -27,7 +27,7 @@ export function Button({ variant = "primary", size = "md", icon: Icon, className
 }
 export function IconButton({ icon: Icon, label, className, size = 16, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icon: LucideIcon; label: string; size?: number }) {
   return (
-    <button type="button" aria-label={label} title={label} {...p} className={cn("inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-sage-soft hover:text-ink disabled:opacity-40", className)}>
+    <button type="button" aria-label={label} title={label} {...p} className={cn("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-sage-soft hover:text-ink disabled:opacity-40 sm:h-8 sm:w-8", className)}>
       <Icon size={size} aria-hidden />
     </button>
   );
@@ -46,18 +46,18 @@ export function Field({ label, error, hint, children, className }: { label: stri
   );
 }
 export function Input({ className, invalid, ...p }: InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }) {
-  return <input {...p} aria-invalid={invalid || undefined} className={cn(inputCls, "h-9", !/\bw-/.test(className ?? "") && "w-full", invalid && "border-terracotta-deep", className)} />;
+  return <input {...p} aria-invalid={invalid || undefined} className={cn(inputCls, "h-10 sm:h-9", !/\bw-/.test(className ?? "") && "w-full", invalid && "border-terracotta-deep", className)} />;
 }
 export function Textarea({ className, ...p }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea {...p} className={cn(inputCls, "min-h-20 w-full py-2 leading-relaxed", className)} />;
 }
 export function Select({ className, children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...p} className={cn(inputCls, "h-9 pr-8", !/\bw-/.test(className ?? "") && "w-full", className)}>{children}</select>;
+  return <select {...p} className={cn(inputCls, "h-10 pr-8 sm:h-9", !/\bw-/.test(className ?? "") && "w-full", className)}>{children}</select>;
 }
 export function Checkbox({ checked, onChange, label, color }: { checked: boolean; onChange: (v: boolean) => void; label: string; color?: string }) {
   return (
     <button type="button" role="checkbox" aria-checked={checked} aria-label={label} onClick={(e) => { e.stopPropagation(); onChange(!checked); }}
-      className={cn("flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors", checked ? "border-forest bg-forest text-ivory" : "border-line-strong bg-paper hover:border-forest")}
+      className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] border transition-colors sm:h-[18px] sm:w-[18px]", checked ? "border-forest bg-forest text-ivory" : "border-line-strong bg-paper hover:border-forest")}
       style={checked && color ? { background: color, borderColor: color } : undefined}>
       {checked && <Check size={12} strokeWidth={3} aria-hidden />}
     </button>
@@ -78,10 +78,10 @@ export function Progress({ value, color = "var(--color-forest)", className, labe
 }
 export function Segmented<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: LucideIcon }[]; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex rounded-md border border-line-strong bg-paper p-0.5">
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-md border border-line-strong bg-paper p-0.5 scroll-thin">
       {options.map((o) => (
         <button key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}
-          className={cn("inline-flex h-7 items-center gap-1.5 rounded-[5px] px-2.5 text-[13px] font-medium transition-colors", value === o.value ? "bg-forest text-ivory" : "text-muted hover:text-ink")}>
+          className={cn("inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[5px] px-2.5 text-[13px] font-medium transition-colors sm:h-7", value === o.value ? "bg-forest text-ivory" : "text-muted hover:text-ink")}>
           {o.icon && <o.icon size={14} aria-hidden />}{o.label}
         </button>
       ))}
@@ -120,10 +120,10 @@ export function PageHeader({ title, subtitle, actions, eyebrow }: { title: strin
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
         {eyebrow && <p className="eyebrow mb-1">{eyebrow}</p>}
-        <h1 className="text-[26px] font-bold leading-tight sm:text-[30px]">{title}</h1>
+        <h1 className="text-[24px] font-bold leading-tight sm:text-[30px]">{title}</h1>
         {subtitle && <p className="mt-1 max-w-2xl text-sm text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">{actions}</div>}
     </header>
   );
 }
@@ -174,13 +174,13 @@ export function Dialog({ open, onClose, title, children, footer, wide, descripti
   if (!open || !mounted) return null;
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 sm:items-center sm:p-4 animate-[fade_.15s_ease-out]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={cn("flex max-h-[92vh] w-full flex-col rounded-t-xl bg-ivory shadow-2xl sm:rounded-xl animate-[rise_.2s_ease-out]", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
-        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-          <div><h2 className="text-lg font-bold">{title}</h2>{description && <p className="mt-0.5 text-sm text-muted">{description}</p>}</div>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} className={cn("flex max-h-[min(92dvh,92vh)] w-full flex-col rounded-t-xl bg-ivory pb-[env(safe-area-inset-bottom)] shadow-2xl sm:rounded-xl sm:pb-0 animate-[rise_.2s_ease-out]", wide ? "sm:max-w-2xl" : "sm:max-w-md")}>
+        <div className="flex items-start justify-between gap-4 border-b border-line px-4 py-4 sm:px-5">
+          <div className="min-w-0"><h2 className="text-lg font-bold">{title}</h2>{description && <p className="mt-0.5 text-sm text-muted">{description}</p>}</div>
           <IconButton icon={X} label="Close dialog" onClick={onClose} />
         </div>
-        <div className="scroll-thin flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</div>}
+        <div className="scroll-thin flex-1 overflow-y-auto px-4 py-4 sm:px-5">{children}</div>
+        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-3 sm:px-5">{footer}</div>}
       </div>
     </div>,
     document.body,
@@ -236,10 +236,10 @@ export function DayPicker({ value, onChange, weekStartsOn = 1 }: { value: number
   const L = ["S", "M", "T", "W", "T", "F", "S"];
   const N = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   return (
-    <div className="flex gap-1.5" role="group" aria-label="Days of the week">
+    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Days of the week">
       {order.map((d) => (
         <button key={d} type="button" aria-pressed={value.includes(d)} aria-label={N[d]} onClick={() => onChange(value.includes(d) ? value.filter((x) => x !== d) : [...value, d])}
-          className={cn("h-8 w-8 rounded-full border text-xs font-semibold transition-colors", value.includes(d) ? "border-forest bg-forest text-ivory" : "border-line-strong bg-paper text-muted hover:border-forest")}>
+          className={cn("h-10 w-10 rounded-full border text-xs font-semibold transition-colors sm:h-8 sm:w-8", value.includes(d) ? "border-forest bg-forest text-ivory" : "border-line-strong bg-paper text-muted hover:border-forest")}>
           {L[d]}
         </button>
       ))}
